@@ -1,4 +1,15 @@
 RSpec.describe KeycloakAdmin::ClientRepresentation do
+  describe ".from_hash" do
+    it "returns empty attributes when Keycloak sends none" do
+      expect(described_class.from_hash({ "id" => "1" }).attributes).to eq({})
+      expect(described_class.from_hash({ "id" => "1", "attributes" => nil }).attributes).to eq({})
+    end
+
+    it "keeps the attributes Keycloak sends" do
+      expect(described_class.from_hash({ "id" => "1", "attributes" => { "a.b" => "c" } }).attributes).to eq({ "a.b" => "c" })
+    end
+  end
+
   describe "#to_json" do
     before(:each) do
       @client = KeycloakAdmin::ClientRepresentation.from_hash(
